@@ -18,4 +18,18 @@ buildscript {
     }
 }
 
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+
+        // React Native required repos
+        maven { url("$rootDir/../node_modules/react-native/android") }
+        maven { url("$rootDir/../node_modules/jsc-android/dist") }
+
+        // Optional but helps avoid future issues
+        maven { url("https://www.jitpack.io") }
+    }
+}
+
 apply plugin: "com.facebook.react.rootproject"

@@ -45,6 +45,17 @@ const COLORS = {
   // ── Transparent / Overlay
   overlay:        'rgba(26, 26, 46, 0.5)',
   transparent:    'transparent',
+
+  white: '#FFFFFF',
+  black: '#111111',
+  gray: '#7D7D7D',
+
+  primaryOrange: '#FF8A00',
+  primaryBlue: '#185FA5',
+
+  lightBackground: '#F8F8F8',
+
+
 };
 
 export default COLORS;

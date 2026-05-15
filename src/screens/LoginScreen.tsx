@@ -56,42 +56,54 @@ const LoginScreen: React.FC<Props> = ({ navigation, route }) => {
     token: string; userId: string; role: 'Customer' | 'Provider';
   } | null>(null);
 
-  const handleLogin = async () => {
-    if (!phone || !password) {
-      setErrorMessage('Please fill in all fields.');
+ const handleLogin = async () => {
+  if (!phone || !password) {
+    setErrorMessage('Please fill in all fields.');
+    setErrorAlert(true);
+    return;
+  }
+
+  // Reverse lookup: UserRole → roleKey
+  const roleKey = Object.entries(RoleMap).find(([, v]) => v === role)?.[0];
+  if (!roleKey) {
+    setErrorMessage('Invalid role selected.');
+    setErrorAlert(true);
+    return;
+  }
+
+  setLoading(true);
+  try {
+    const data = await ApiService.auth.login({
+      phone,
+      password,
+      roleKey: Number(roleKey),  // ✅ now sent to backend
+    });
+
+    const returnedRole: UserRole | undefined = RoleMap[data.roleKey];
+
+    if (!returnedRole) {
+      setErrorMessage('Unknown role returned from server.');
       setErrorAlert(true);
       return;
     }
 
-    setLoading(true);
-    try {
-      const data = await ApiService.auth.login({ phone, password });
-      const returnedRole: UserRole | undefined = RoleMap[data.roleKey];
-
-      if (!returnedRole) {
-        setErrorMessage('Unknown role returned from server.');
-        setErrorAlert(true);
-        return;
-      }
-
-      if (returnedRole !== role) {
-        setWrongRoleMessage(`This account is a ${returnedRole}, not a ${role}.`);
-        setWrongRoleAlert(true);
-        return;
-      }
-
-      // Store login data so the alert's Continue button can dispatch it
-      setPendingLoginData({ token: data.token, userId: data.userId, role: returnedRole });
-      setSuccessAlert(true);
-
-    } catch (error: any) {
-      const msg = error.response?.data || 'Login failed. Check your credentials.';
-      setErrorMessage(typeof msg === 'string' ? msg : 'Something went wrong.');
-      setErrorAlert(true);
-    } finally {
-      setLoading(false);
+    if (returnedRole !== role) {
+      setWrongRoleMessage(`This account is a ${returnedRole}, not a ${role}.`);
+      setWrongRoleAlert(true);
+      return;
     }
-  };
+
+    setPendingLoginData({ token: data.token, userId: data.userId, role: returnedRole });
+    setSuccessAlert(true);
+
+  } catch (error: any) {
+    const msg = error.response?.data || 'Login failed. Check your credentials.';
+    setErrorMessage(typeof msg === 'string' ? msg : 'Something went wrong.');
+    setErrorAlert(true);
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <ScreenWrapper
@@ -136,6 +148,7 @@ const LoginScreen: React.FC<Props> = ({ navigation, route }) => {
             placeholderTextColor={COLORS.gray}
             keyboardType="phone-pad"
             value={phone}
+            maxLength={12}
             onChangeText={setPhone}
           />
         </View>
@@ -148,6 +161,7 @@ const LoginScreen: React.FC<Props> = ({ navigation, route }) => {
             placeholderTextColor={COLORS.gray}
             secureTextEntry={!showPassword}
             value={password}
+            maxLength={6}
             onChangeText={setPassword}
           />
           <TouchableOpacity

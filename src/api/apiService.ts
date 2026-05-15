@@ -12,6 +12,12 @@ export const RoleMap: Record<number, UserRole> = {
   3: 'Provider',
 };
 
+export const RoleKeyMap: Record<UserRole, number> = {
+  Admin:    1,
+  Customer: 2,
+  Provider: 3,
+};
+
 export interface AuthResponse {
   token:   string;
   userId:  string;
@@ -99,6 +105,7 @@ const ApiService = {
       email?:    string;
       password:  string;
       role:      UserRole;
+      roleKey:  number;
     }): Promise<AuthResponse> => {
       const res = await axiosInstance.post(API_URLS.auth.register, data);
       return res.data;
@@ -107,6 +114,7 @@ const ApiService = {
     login: async (data: {
       phone:    string;
       password: string;
+      roleKey:number;
     }): Promise<AuthResponse> => {
       const res = await axiosInstance.post(API_URLS.auth.login, data);
       return res.data;

@@ -10,7 +10,7 @@
 //   Real device      → http://192.168.x.x:7001/api  ← your PC's LAN IP
 // ─────────────────────────────────────────────────────────
 
-export const BASE_URL = 'http://10.0.2.2:7205/api';
+export const BASE_URL = "https://api.minutemate.in/api";
 
 const API_URLS = {
   // ── Auth

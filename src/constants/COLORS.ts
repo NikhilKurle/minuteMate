@@ -50,6 +50,7 @@ const COLORS = {
   offwhite:'#FAF9F6',
   black: '#111111',
   gray: '#7D7D7D',
+  lightGray: '#DCDCDC',
 
   primaryOrange: '#FF8A00',
   primaryBlue: '#185FA5',

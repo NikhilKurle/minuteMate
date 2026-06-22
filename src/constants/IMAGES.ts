@@ -23,7 +23,10 @@ const IMAGES = {
     // star:       require('../assets/icons/star.png'),
     // verified:   require('../assets/icons/verified.png'),
   },    
-
+  headerimgs: {
+    // example:
+     headerBg:   require('../assets/images/headerImages/headerbg.png'),
+  },
   // ── ILLUSTRATIONS ──
   // Larger decorative images used in empty states, onboarding etc.
   illustrations: {

@@ -1,21 +1,127 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import {
+  FlatList,
+  ImageBackground,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import COLORS from '../../constants/COLORS';
-import { textScale } from '../../utils/scale';
+import { horizontalScale, verticalScale, textScale } from '../../utils/scale';
+import { SERVICES } from '../../DemoData/customerData';
+import CustomerHomeHeader from '../../components/customerComponents/CustomerHomeHeader';
+import CustomerLocationBar from '../../components/customerComponents/CustomerLocationBar';
+import CustomerServiceCard from '../../components/CustomerServiceCard';
+import CustomerBookingCard from '../../components/customerComponents/CustomerBookingCard';
+import CustomerPromoBanner from '../../components/customerComponents/CustomerPromoBanner';
+import SafeAreaContext from '../../components/commanComponents/SafeAreaContext';
+import IMAGES from '../../constants/IMAGES';
 
 const CustomerHomeScreen: React.FC = () => {
   return (
-    <View style={styles.container}>
-      <Text style={styles.text}>Customer Home</Text>
-      <Text style={styles.sub}>Phase 2 — Coming Soon</Text>
-    </View>
+    <ImageBackground
+      source={IMAGES.headerimgs.headerBg}
+      style={styles.container}
+      resizeMode="cover"
+    >
+      <SafeAreaContext>
+        <ScrollView showsVerticalScrollIndicator={false}>
+          <CustomerHomeHeader />
+          <View
+            style={{
+              height: 1,
+              backgroundColor: COLORS.offwhite,
+              width: '100%',
+            }}
+          />
+
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Our Services</Text>
+
+            {/* <Text style={styles.viewAll}>View All</Text> */}
+          </View>
+
+          <FlatList
+            data={SERVICES}
+            renderItem={({ item }) => <CustomerServiceCard service={item} />}
+            keyExtractor={item => item.id.toString()}
+            numColumns={3}
+            scrollEnabled={false}
+            columnWrapperStyle={styles.row}
+            contentContainerStyle={{
+              paddingHorizontal: 20,
+            }}
+          />
+          
+          <View style={{marginLeft: horizontalScale(20)}}> 
+          <Text style={styles.sectionTitle}>Recent Bookings</Text>
+          </View>
+          <View style={styles.padding}>
+            <CustomerBookingCard />
+          </View>
+
+          <View style={styles.bannerContainer}>
+            <CustomerPromoBanner />
+          </View>
+        </ScrollView>
+      </SafeAreaContext>
+    </ImageBackground>
   );
 };
 
-const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: COLORS.white },
-  text:      { fontSize: textScale(22), fontWeight: '700', color: COLORS.black },
-  sub:       { fontSize: textScale(14), color: COLORS.gray, marginTop: 8 },
-});
-
 export default CustomerHomeScreen;
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#F5F6FA',
+  },
+
+  sectionHeader: {
+    marginTop: verticalScale(30),
+
+    marginHorizontal: horizontalScale(20),
+
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+
+  sectionTitle: {
+    fontSize: textScale(20),
+    fontWeight: '700',
+    color: COLORS.black,
+    marginBottom: verticalScale(12),
+  },
+
+  viewAll: {
+    color: COLORS.primary,
+    fontWeight: '600',
+  },
+
+  servicesContainer: {
+    marginTop: verticalScale(15),
+
+    paddingHorizontal: horizontalScale(20),
+
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+  },
+
+  padding: {
+    paddingHorizontal: horizontalScale(20),
+  },
+
+  bannerContainer: {
+    paddingHorizontal: horizontalScale(20),
+    marginTop: verticalScale(25),
+    marginBottom: verticalScale(40),
+  },
+  row: {
+    justifyContent: 'space-between',
+    marginBottom: verticalScale(12),
+  },
+});

@@ -1,93 +1,128 @@
-
 import React from 'react';
+import { Platform } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Text, Platform } from 'react-native';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+
 import { CustomerTabParamList } from '../types/navigation';
-import CustomerHomeScreen     from '../screens/customer/CustomerHomeScreen';
+
+import CustomerHomeScreen from '../screens/customer/CustomerHomeScreen';
 import CustomerBookingsScreen from '../screens/customer/CustomerBookingsScreen';
-import CustomerProfileScreen  from '../screens/customer/CustomerProfileScreen';
+import CustomerProfileScreen from '../screens/customer/CustomerProfileScreen';
+//import CustomerRewardsScreen from '../screens/customer/CustomerRewardsScreen'; // Create this screen
+
 import COLORS from '../constants/COLORS';
 import { textScale, verticalScale } from '../utils/scale';
 
-// createBottomTabNavigator is typed with our ParamList
-// so every screen name is autocompleted and type-safe
 const Tab = createBottomTabNavigator<CustomerTabParamList>();
 
 const CustomerTabNavigator: React.FC = () => {
   return (
     <Tab.Navigator
-      // screenOptions applies to ALL tabs at once
       screenOptions={({ route }) => ({
-
-        // Hide the default header — we'll build our own per screen
         headerShown: false,
 
-        // ── TAB BAR STYLING ──
         tabBarStyle: {
           backgroundColor: COLORS.white,
           borderTopWidth: 1,
-          borderTopColor: COLORS.border,
-          height: Platform.OS === 'ios' ? verticalScale(85) : verticalScale(65),
-          paddingBottom: Platform.OS === 'ios' ? verticalScale(28) : verticalScale(10),
+          borderTopColor: '#E5E7EB',
+          height:
+            Platform.OS === 'ios'
+              ? verticalScale(85)
+              : verticalScale(70),
+
+          paddingBottom:
+            Platform.OS === 'ios'
+              ? verticalScale(24)
+              : verticalScale(10),
+
           paddingTop: verticalScale(8),
-          // Shadow so tab bar lifts off the screen
+
           shadowColor: '#000',
-          shadowOffset: { width: 0, height: -4 },
-          shadowOpacity: 0.06,
-          shadowRadius: 12,
-          elevation: 12,
+          shadowOffset: {
+            width: 0,
+            height: -2,
+          },
+          shadowOpacity: 0.05,
+          shadowRadius: 8,
+          elevation: 8,
         },
 
-        // Active tab label color
-        tabBarActiveTintColor: COLORS.primaryBlue,
-
-        // Inactive tab label color
-        tabBarInactiveTintColor: COLORS.gray,
+        tabBarActiveTintColor: '#0A66FF',
+        tabBarInactiveTintColor: '#4B5563',
 
         tabBarLabelStyle: {
-          fontSize: textScale(11),
-          fontWeight: '600',
-          marginTop: 2,
+          fontSize: textScale(12),
+          fontWeight: '500',
+          marginTop: 4,
         },
 
-        // ── TAB ICONS ──
-        // Using emoji for now — zero package dependency
-        // Replace with vector icons later when you add an icon library
-        tabBarIcon: ({ focused }) => {
-          // Map each route name to an emoji icon
-          const icons: Record<string, string> = {
-            CustomerHome:     '🏠',
-            CustomerBookings: '📋',
-            CustomerProfile:  '👤',
-          };
-          // focused = currently selected tab
-          // We slightly increase size when focused to give active feel
-          const size = focused ? textScale(24) : textScale(20);
+        tabBarIcon: ({ focused, color }) => {
+          let iconName = '';
+
+          switch (route.name) {
+            case 'CustomerHome':
+              iconName = focused ? 'home' : 'home-outline';
+              break;
+
+            case 'CustomerBookings':
+              iconName = focused
+                ? 'calendar-month'
+                : 'calendar-month-outline';
+              break;
+
+            // case 'CustomerRewards':
+              iconName = focused
+                ? 'gift'
+                : 'gift-outline';
+              break;
+
+            case 'CustomerProfile':
+              iconName = focused
+                ? 'account'
+                : 'account-outline';
+              break;
+          }
+
           return (
-            <Text style={{ fontSize: size }}>
-              {icons[route.name]}
-            </Text>
+            <MaterialCommunityIcons
+              name={iconName}
+              size={24}
+              color={color}
+            />
           );
         },
       })}
     >
-      {/* Each Tab.Screen = one tab in the bottom bar */}
-      {/* name must match CustomerTabParamList keys exactly */}
-
       <Tab.Screen
         name="CustomerHome"
         component={CustomerHomeScreen}
-        options={{ tabBarLabel: 'Home' }}
+        options={{
+          tabBarLabel: 'Home',
+        }}
       />
+
       <Tab.Screen
         name="CustomerBookings"
         component={CustomerBookingsScreen}
-        options={{ tabBarLabel: 'Bookings' }}
+        options={{
+          tabBarLabel: 'Bookings',
+        }}
       />
+
+      {/* <Tab.Screen
+        name="CustomerRewards"
+        component={CustomerRewardsScreen}
+        options={{
+          tabBarLabel: 'Rewards',
+        }}
+      /> */}
+
       <Tab.Screen
         name="CustomerProfile"
         component={CustomerProfileScreen}
-        options={{ tabBarLabel: 'Profile' }}
+        options={{
+          tabBarLabel: 'Profile',
+        }}
       />
     </Tab.Navigator>
   );

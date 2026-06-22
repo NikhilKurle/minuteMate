@@ -47,6 +47,7 @@ const COLORS = {
   transparent:    'transparent',
 
   white: '#FFFFFF',
+  offwhite:'#FAF9F6',
   black: '#111111',
   gray: '#7D7D7D',
 
@@ -54,6 +55,12 @@ const COLORS = {
   primaryBlue: '#185FA5',
 
   lightBackground: '#F8F8F8',
+
+  //--Brand Visual Colors--
+  brandOrange:'#FF7200',
+  brandPrimaryBlue:'#0068F2',
+  brandSecondaryBlue:'#00A3FE',
+  brandYellow:'#FFCC00',
 
 
 };

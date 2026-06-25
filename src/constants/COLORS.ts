@@ -63,6 +63,8 @@ const COLORS = {
   brandSecondaryBlue:'#00A3FE',
   brandYellow:'#FFCC00',
 
+  //--Error Visual Colors--
+  errorText:'#ff3333',
 
 };
 

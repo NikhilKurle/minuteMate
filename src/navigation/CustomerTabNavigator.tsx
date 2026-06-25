@@ -65,9 +65,7 @@ const CustomerTabNavigator: React.FC = () => {
               break;
 
             case 'CustomerBookings':
-              iconName = focused
-                ? 'calendar-month'
-                : 'calendar-month-outline';
+              iconName = focused ? 'phone' : 'phone-outline';
               break;
 
             // case 'CustomerRewards':
@@ -105,7 +103,7 @@ const CustomerTabNavigator: React.FC = () => {
         name="CustomerBookings"
         component={CustomerBookingsScreen}
         options={{
-          tabBarLabel: 'Bookings',
+          tabBarLabel: 'Contacts',
         }}
       />
 

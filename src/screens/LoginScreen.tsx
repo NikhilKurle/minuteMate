@@ -26,6 +26,8 @@ import {
   textScale,
   radiusScale,
 } from '../utils/scale';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -39,7 +41,7 @@ const LoginScreen: React.FC<Props> = ({ navigation, route }) => {
   const dispatch = useAppDispatch();
 
   const [phone,        setPhone]        = useState('9503348237');
-  const [password,     setPassword]     = useState('123456');
+  const [password,     setPassword]     = useState('');
   const [loading,      setLoading]      = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe,   setRememberMe]   = useState(false);
@@ -105,114 +107,153 @@ const LoginScreen: React.FC<Props> = ({ navigation, route }) => {
   }
 };
 
-  return (
-    <ScreenWrapper
-      statusBarStyle="light-content"
-      statusBarColor="transparent"
-      safeEdges={['bottom']}
-      backgroundColor={COLORS.white}
-      avoidKeyboard={true}
-    >
+return (
+  <ScreenWrapper
+    statusBarStyle="dark-content"
+    statusBarColor={COLORS.white}
+    safeEdges={['bottom']}
+    backgroundColor={COLORS.white}
+    avoidKeyboard={true}
+  >
+    <View style={styles.card}>
+      <Text style={styles.title}>Sign In</Text>
 
-      {/* ── IMAGE ── */}
-      <View style={styles.imageContainer}>
-        <Image
-          source={IMAGES.auth.heroImage}
-          style={styles.image}
-          resizeMode="cover"
-        />
+      <Text style={styles.subtitle}>
+        MinuteMate is a platform that connects you with reliable  
+        {'\n'}
+        Nearby service providers. 
+      </Text>
+
+      <View style={styles.socialRow}>
         <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => navigation.goBack()}
+          style={styles.socialButton}
           activeOpacity={0.8}
         >
-          <Text style={styles.backArrow}>‹</Text>
-        </TouchableOpacity>
-        <LinearGradient
-          colors={['transparent', COLORS.white]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 0, y: 1 }}
-          style={styles.gradientOverlay}
-        />
-      </View>
-
-      {/* ── FORM ── */}
-      <View style={styles.card}>
-        <Text style={styles.title}>Welcome back{'\n'}to MinuteMate</Text>
-
-        <Text style={styles.label}>Phone number</Text>
-        <View style={styles.inputWrapper}>
-          <TextInput
-            style={styles.input}
-            placeholder="Enter your phone"
-            placeholderTextColor={COLORS.gray}
-            keyboardType="phone-pad"
-            value={phone}
-            maxLength={12}
-            onChangeText={setPhone}
+          <MaterialCommunityIcons
+            name="apple"
+            size={24}
+            color="#000000"
           />
-        </View>
 
-        <Text style={styles.label}>Password</Text>
-        <View style={styles.inputWrapper}>
-          <TextInput
-            style={[styles.input, styles.passwordInput]}
-            placeholder="Enter your password"
-            placeholderTextColor={COLORS.gray}
-            secureTextEntry={!showPassword}
-            value={password}
-            maxLength={6}
-            onChangeText={setPassword}
-          />
-          <TouchableOpacity
-            style={styles.eyeButton}
-            onPress={() => setShowPassword(prev => !prev)}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.eyeIcon}>{showPassword ? '👁' : '🙈'}</Text>
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.optionsRow}>
-          <TouchableOpacity
-            style={styles.checkboxRow}
-            onPress={() => setRememberMe(prev => !prev)}
-            activeOpacity={0.7}
-          >
-            <View style={[styles.checkbox, rememberMe && styles.checkboxChecked]}>
-              {rememberMe && <Text style={styles.checkmark}>✓</Text>}
-            </View>
-            <Text style={styles.rememberText}>Remember me</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity activeOpacity={0.7}>
-            <Text style={styles.forgotText}>Forgot password?</Text>
-          </TouchableOpacity>
-        </View>
-
-        <TouchableOpacity
-          style={[styles.loginBtn, loading && styles.loginBtnDisabled]}
-          onPress={handleLogin}
-          disabled={loading}
-          activeOpacity={0.85}
-        >
-          {loading
-            ? <ActivityIndicator color={COLORS.white} />
-            : <Text style={styles.loginBtnText}>Login</Text>
-          }
+          <Text style={styles.socialText}>
+            Apple
+          </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={styles.registerRow}
-          onPress={() => navigation.navigate('Register', { role })}
-          activeOpacity={0.7}
+          style={styles.socialButton}
+          activeOpacity={0.8}
         >
-          <Text style={styles.registerText}>
-            Don't have an account?{' '}
-            <Text style={styles.registerLink}>Sign Up</Text>
+          <Ionicons
+            name="logo-google"
+            size={22}
+            color="#EA4335"
+          />
+
+          <Text style={styles.socialText}>
+            Google
           </Text>
         </TouchableOpacity>
       </View>
+
+      <View style={styles.orRow}>
+        <View style={styles.line} />
+        <Text style={styles.orText}>Or</Text>
+        <View style={styles.line} />
+      </View>
+
+      <View style={styles.inputWrapper}>
+        <TextInput
+          style={styles.input}
+          placeholder="Phone Number"
+          placeholderTextColor={COLORS.textMedium}
+          value={phone}
+          onChangeText={setPhone}
+        />
+      </View>
+
+      <View
+        style={[
+          styles.inputWrapper,
+          styles.passwordWrapper,
+        ]}
+      >
+        <TextInput
+          style={[styles.input, styles.passwordInput]}
+          placeholder="Password"
+          placeholderTextColor={COLORS.textMedium}
+          secureTextEntry={!showPassword}
+          value={password}
+          onChangeText={setPassword}
+        />
+
+        <TouchableOpacity
+          style={styles.eyeButton}
+          onPress={() =>
+            setShowPassword(prev => !prev)
+          }
+        >
+          <Ionicons
+            name={
+              showPassword
+                ? 'eye-outline'
+                : 'eye-off-outline'
+            }
+            size={22}
+            color={COLORS.textMedium}
+          />
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.optionsRow}>
+        <TouchableOpacity activeOpacity={0.8}>
+          <Text style={styles.otpText}>
+            Login With OTP
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity activeOpacity={0.8}>
+          <Text style={styles.forgotText}>
+            Forget Password?
+          </Text>
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.buttonSpacer} />
+
+      <TouchableOpacity
+        style={[
+          styles.loginBtn,
+          loading && styles.loginBtnDisabled,
+        ]}
+        onPress={handleLogin}
+        disabled={loading}
+        activeOpacity={0.85}
+      >
+        {loading ? (
+          <ActivityIndicator color={COLORS.white} />
+        ) : (
+          <Text style={styles.loginBtnText}>
+            Log In
+          </Text>
+        )}
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={styles.registerRow}
+        onPress={() =>
+          navigation.navigate('Register', {
+            role,
+          })
+        }
+      >
+        <Text style={styles.registerText}>
+          Don’t have account?{' '}
+          <Text style={styles.registerLink}>
+            Sign Up
+          </Text>
+        </Text>
+      </TouchableOpacity>
 
       {/* ── SUCCESS ALERT ── */}
       <CustomAlert
@@ -226,8 +267,13 @@ const LoginScreen: React.FC<Props> = ({ navigation, route }) => {
           text: 'Continue',
           onPress: async () => {
             setSuccessAlert(false);
+
             if (pendingLoginData) {
-              await dispatch(loginAction(pendingLoginData) as any);
+              await dispatch(
+                loginAction(
+                  pendingLoginData,
+                ) as any,
+              );
             }
           },
         }}
@@ -242,7 +288,8 @@ const LoginScreen: React.FC<Props> = ({ navigation, route }) => {
         description={wrongRoleMessage}
         primaryButton={{
           text: 'Go Back',
-          onPress: () => setWrongRoleAlert(false),
+          onPress: () =>
+            setWrongRoleAlert(false),
         }}
       />
 
@@ -256,12 +303,13 @@ const LoginScreen: React.FC<Props> = ({ navigation, route }) => {
         primaryButton={{
           text: 'Try Again',
           variant: 'danger',
-          onPress: () => setErrorAlert(false),
+          onPress: () =>
+            setErrorAlert(false),
         }}
       />
-
-    </ScreenWrapper>
-  );
+    </View>
+  </ScreenWrapper>
+);
 };
 
 const styles = StyleSheet.create({
@@ -298,123 +346,150 @@ const styles = StyleSheet.create({
     height: SCREEN_HEIGHT * 0.22,
   },
   card: {
-    marginTop: -verticalScale(20),
-    paddingHorizontal: horizontalScale(24),
-    paddingBottom: verticalScale(36),
-    backgroundColor: COLORS.white,
-  },
-  title: {
-    fontSize: textScale(26),
-    fontWeight: '800',
-    color: COLORS.black,
-    textAlign: 'center',
-    lineHeight: verticalScale(36),
-    marginBottom: verticalScale(28),
-  },
-  label: {
-    fontSize: textScale(13),
-    fontWeight: '500',
-    color: '#444441',
-    marginBottom: verticalScale(6),
-    marginTop: verticalScale(14),
-  },
-  inputWrapper: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    borderRadius: radiusScale(14),
-    backgroundColor: COLORS.lightGray,
-    paddingHorizontal: horizontalScale(16),
-  },
-  input: {
-    flex: 1,
-    paddingVertical: verticalScale(14),
-    fontSize: textScale(15),
-    color: COLORS.black,
-  },
-  passwordInput: {
-    paddingRight: horizontalScale(8),
-  },
-  eyeButton: {
-    paddingLeft: horizontalScale(8),
-    paddingVertical: verticalScale(10),
-  },
-  eyeIcon: {
-    fontSize: textScale(16),
-  },
-  optionsRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: verticalScale(16),
-  },
-  checkboxRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: horizontalScale(8),
-  },
-  checkbox: {
-    width: horizontalScale(20),
-    height: horizontalScale(20),
-    borderRadius: radiusScale(5),
-    borderWidth: 2,
-    borderColor: COLORS.border,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: COLORS.white,
-  },
-  checkboxChecked: {
-    backgroundColor: COLORS.primaryOrange,
-    borderColor: COLORS.primaryOrange,
-  },
-  checkmark: {
-    color: COLORS.white,
-    fontSize: textScale(11),
-    fontWeight: '700',
-  },
-  rememberText: {
-    fontSize: textScale(13),
-    color: COLORS.black,
-  },
-  forgotText: {
-    fontSize: textScale(13),
-    color: COLORS.primaryOrange,
-    fontWeight: '500',
-  },
-  loginBtn: {
-    backgroundColor: COLORS.primaryOrange,
-    borderRadius: radiusScale(30),
-    paddingVertical: verticalScale(16),
-    alignItems: 'center',
-    marginTop: verticalScale(28),
-    elevation: 4,
-    shadowColor: COLORS.primaryOrange,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 8,
-  },
-  loginBtnDisabled: {
-    opacity: 0.6,
-  },
-  loginBtnText: {
-    color: COLORS.white,
-    fontSize: textScale(16),
-    fontWeight: '700',
-    letterSpacing: 0.4,
-  },
-  registerRow: {
-    alignItems: 'center',
-    marginTop: verticalScale(24),
-  },
-  registerText: {
-    fontSize: textScale(14),
-    color: COLORS.gray,
-  },
-  registerLink: {
-    color: COLORS.primaryOrange,
-    fontWeight: '600',
-  },
+  flex: 1,
+  paddingHorizontal: horizontalScale(24),
+  paddingTop: verticalScale(90),
+  backgroundColor: COLORS.white,
+},
+
+title: {
+  fontSize: textScale(34),
+  fontWeight: '800',
+  color: COLORS.brandSecondaryBlue,
+  textAlign: 'center',
+  marginBottom: verticalScale(14),
+},
+
+subtitle: {
+  textAlign: 'center',
+  fontSize: textScale(14),
+  color: COLORS.textMedium,
+  lineHeight: verticalScale(24),
+  marginBottom: verticalScale(30),
+},
+
+socialRow: {
+  flexDirection: 'row',
+  justifyContent: 'space-between',
+  marginBottom: verticalScale(24),
+},
+
+socialButton: {
+  width: '47%',
+  height: verticalScale(54),
+  backgroundColor: '#F5F7FC',
+  borderRadius: radiusScale(14),
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'center',
+},
+
+socialText: {
+  marginLeft: horizontalScale(10),
+  fontSize: textScale(15),
+  color: COLORS.textMedium,
+  fontWeight: '600',
+},
+
+orRow: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  marginBottom: verticalScale(24),
+},
+
+line: {
+  flex: 1,
+  height: 1,
+  backgroundColor: '#E5E7EB',
+},
+
+orText: {
+  marginHorizontal: horizontalScale(12),
+  fontSize: textScale(15),
+  color: COLORS.black,
+},
+
+inputWrapper: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  borderRadius: radiusScale(14),
+  backgroundColor: '#F5F7FC',
+  paddingHorizontal: horizontalScale(16),
+  marginBottom: verticalScale(18),
+},
+
+passwordWrapper: {
+  borderWidth: 1,
+  borderColor: COLORS.primary,
+},
+
+input: {
+  flex: 1,
+  paddingVertical: verticalScale(18),
+  fontSize: textScale(15),
+  color: COLORS.black,
+},
+
+passwordInput: {
+  paddingRight: horizontalScale(10),
+},
+
+eyeButton: {
+  paddingLeft: horizontalScale(8),
+},
+
+optionsRow: {
+  flexDirection: 'row',
+  justifyContent: 'space-between',
+},
+
+otpText: {
+  fontSize: textScale(13),
+  color: COLORS.primary,
+},
+
+forgotText: {
+  fontSize: textScale(13),
+  color: COLORS.textMedium,
+},
+
+buttonSpacer: {
+  flex: 1,
+},
+
+loginBtn: {
+  backgroundColor: COLORS.brandSecondaryBlue,
+  borderRadius: radiusScale(14),
+  paddingVertical: verticalScale(18),
+  alignItems: 'center',
+  elevation: 6,
+},
+
+loginBtnDisabled: {
+  opacity: 0.6,
+},
+
+loginBtnText: {
+  color: COLORS.white,
+  fontSize: textScale(16),
+  fontWeight: '700',
+},
+
+registerRow: {
+  alignItems: 'center',
+  marginTop: verticalScale(20),
+  marginBottom: verticalScale(20),
+},
+
+registerText: {
+  fontSize: textScale(14),
+  color: COLORS.black,
+},
+
+registerLink: {
+  color: COLORS.brandSecondaryBlue,
+  fontWeight: '700',
+},
 });
 
 export default LoginScreen;

@@ -24,10 +24,11 @@ const STRINGS = {
     registerTitle:  'Create Account',
     registerSub:    'Join MinuteMate today',
 
-    phonePlaceholder:   'Mobile Number',
+    phonePlaceholder:   'Phone Number',
     namePlaceholder:    'Full Name',
     emailPlaceholder:   'Email (optional)',
     passwordPlaceholder:'Password',
+    confirmPlaceholder:'Confirm Password',
 
     loginBtn:       'Login',
     registerBtn:    'Create Account',

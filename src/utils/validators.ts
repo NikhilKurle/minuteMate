@@ -1,10 +1,9 @@
 import VALIDATION_MESSAGES from "../constants/ValidationMessages";
 
 
-export interface ValidationResult {
-  isValid: boolean;
-  message: string;
-}
+import {
+    ValidationResult,
+} from '../types/validation';
 
 const success: ValidationResult = {
   isValid: true,

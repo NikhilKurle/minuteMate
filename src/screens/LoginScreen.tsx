@@ -40,7 +40,7 @@ const LoginScreen: React.FC<Props> = ({ navigation, route }) => {
   const { role } = route.params;
   const dispatch = useAppDispatch();
 
-  const [phone,        setPhone]        = useState('9503348237');
+  const [phone,        setPhone]        = useState('');
   const [password,     setPassword]     = useState('');
   const [loading,      setLoading]      = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -124,6 +124,12 @@ return (
         Nearby service providers. 
       </Text>
 
+          <Text style={styles.subtitle}>
+        For Demo Login use: {'\n'}
+        Customer: 6666666666 / Cris07@yopma {'\n'}
+        Provider: 8888888888 / Provider@888 {'\n'}
+      </Text>
+
       <View style={styles.socialRow}>
         <TouchableOpacity
           style={styles.socialButton}
@@ -169,6 +175,8 @@ return (
           placeholderTextColor={COLORS.textMedium}
           value={phone}
           onChangeText={setPhone}
+          maxLength={10}
+          keyboardType="phone-pad"
         />
       </View>
 

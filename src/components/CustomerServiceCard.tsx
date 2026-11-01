@@ -1,28 +1,88 @@
-import React from 'react';
-import { TouchableOpacity, View, Text, StyleSheet } from 'react-native';
 
-import { verticalScale, textScale, horizontalScale } from '../utils/scale';
+import React from 'react';
+import {
+  TouchableOpacity,
+  View,
+  Text,
+  StyleSheet,
+} from 'react-native';
+
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+
+import {
+  verticalScale,
+  textScale,
+  horizontalScale,
+} from '../utils/scale';
+
 import COLORS from '../constants/COLORS';
-import { IService } from '../types/customerHome';
-import Ionicons from 'react-native-vector-icons/Ionicons';
+import { ServiceCategory } from '../types/Response_Types/responses';
+
+// ==========================================
+// PROPS
+// ==========================================
+
 interface Props {
-  service: IService;
-  onPress?: (service: IService) => void;
+  service: ServiceCategory;
+  onPress?: (service: ServiceCategory) => void;
 }
 
-const CustomerServiceCard: React.FC<Props> = ({ service, onPress }) => {
+// ==========================================
+// SERVICE ICON MAPPING
+// ==========================================
+
+const SERVICE_ICON_MAP: Record<string, string> = {
+  broom: 'broom',
+  baby: 'baby-face-outline',
+  heart: 'heart-pulse',
+  bolt: 'flash',
+  droplet: 'water',
+  fan: 'fan',
+  sofa: 'sofa',
+  hammer: 'hammer',
+  'paint-roller': 'format-paint',
+  sparkles: 'creation',
+  bug: 'bug',
+  tool: 'tools',
+};
+
+// ==========================================
+// CUSTOMER SERVICE CARD
+// ==========================================
+
+const CustomerServiceCard: React.FC<Props> = ({
+  service,
+  onPress,
+}) => {
+  const iconSlug = service.iconSlug?.trim().toLowerCase();
+
+  const iconName =
+    SERVICE_ICON_MAP[iconSlug] || 'apps';
+
   return (
     <TouchableOpacity
       activeOpacity={0.8}
       style={styles.container}
       onPress={() => onPress?.(service)}
     >
+      {/* SERVICE ICON */}
+
       <View style={styles.iconContainer}>
-        <Ionicons name={service.icon as any} size={25} color={COLORS.primary} />
+        <MaterialCommunityIcons
+          name={iconName}
+          size={25}
+          color={COLORS.primary}
+        />
       </View>
 
-      <Text numberOfLines={2} style={styles.title}>
-        {service.title}
+      {/* SERVICE NAME */}
+
+      <Text
+        numberOfLines={2}
+        ellipsizeMode="tail"
+        style={styles.title}
+      >
+        {service.name}
       </Text>
     </TouchableOpacity>
   );
@@ -30,19 +90,33 @@ const CustomerServiceCard: React.FC<Props> = ({ service, onPress }) => {
 
 export default CustomerServiceCard;
 
+// ==========================================
+// STYLES
+// ==========================================
+
 const styles = StyleSheet.create({
+
   container: {
     width: '31%',
+    minHeight: verticalScale(100),
+
     backgroundColor: COLORS.offwhite,
+
     borderRadius: horizontalScale(16),
+
     alignItems: 'center',
-    paddingVertical: verticalScale(20),
+    justifyContent: 'center',
+
+    paddingVertical: verticalScale(16),
+    paddingHorizontal: horizontalScale(5),
+
     marginBottom: verticalScale(12),
 
     elevation: 2,
     shadowColor: '#000',
     shadowOpacity: 0.08,
     shadowRadius: 4,
+
     shadowOffset: {
       width: 0,
       height: 2,
@@ -72,20 +146,4 @@ const styles = StyleSheet.create({
     color: COLORS.black,
   },
 
-  fromText: {
-    marginTop: verticalScale(4),
-
-    fontSize: textScale(9),
-
-    color: COLORS.gray,
-  },
-
-  priceText: {
-    marginTop: verticalScale(2),
-
-    fontSize: textScale(12),
-    fontWeight: '700',
-
-    color: COLORS.primary,
-  },
 });

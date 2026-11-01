@@ -1,249 +1,285 @@
-// src/api/apiService.ts
-import axiosInstance from './axiosInstance';
-import API_URLS from '../constants/API_URLS';
+import { createApi } from '@reduxjs/toolkit/query/react';
 
-// ── Type Definitions ─────────────────────────────────────
+import axiosBaseQuery from './apiBaseQuery';
+import { Provider } from 'react';
+import {
+  REGISTER,
+  LOGIN,
+  GET_ALL_CATEGORIES,
+  REGISTER_PROVIDER,
+  GET_ALL_PROVIDERS,
+  TOGGLE_PROVIDER_ONLINE,
+  CREATE_BOOKING,
+  GET_BOOKING_BY_ID,
+  GET_MY_BOOKINGS,
+  UPDATE_BOOKING_STATUS,
+  CREATE_PAYMENT,
+  GET_PAYMENT_BY_BOOKING,
+  CREATE_REVIEW,
+  GET_REVIEWS_BY_PROVIDER,
+  GET_SUBSCRIPTION_PLANS,
+  SUBSCRIBE,
+  GET_MY_SUBSCRIPTIONS,
+  CANCEL_SUBSCRIPTION,
+} from '../constants/API_URLS';
+import {
+  RegisterRequest,
+  LoginRequest,
+  RegisterProviderRequest,
+  CreateBookingRequest,
+  UpdateBookingStatusRequest,
+  CreatePaymentRequest,
+  CreateReviewRequest,
+  SubscribeRequest,
+  CancelSubscriptionRequest,
+} from '../types/Requests_Types/requests';
+import {
+  AuthResponse,
+  ServiceCategory,
+  Booking,
+  Payment,
+  Review,
+  SubscriptionPlan,
+  UserSubscription,
+  Provider as ProviderResponse,
+} from '../types/Response_Types/responses';
 
-export type UserRole = 'Admin' | 'Customer' | 'Provider';
+// ==========================================
+// API SERVICE
+// ==========================================
 
-export const RoleMap: Record<number, UserRole> = {
-  1: 'Admin',
-  2: 'Customer',
-  3: 'Provider',
-};
+export const apiService = createApi({
+  reducerPath: 'apiService',
 
-export const RoleKeyMap: Record<UserRole, number> = {
-  Admin:    1,
-  Customer: 2,
-  Provider: 3,
-};
+  baseQuery: axiosBaseQuery(),
 
-export interface AuthResponse {
-  token:   string;
-  userId:  string;
-  role:    string;   // "Customer" / "Provider" / "Admin"
-  roleKey: number;   // ✅ 1 / 2 / 3
-}
+  tagTypes: [
+    'Category',
+    'Provider',
+    'Booking',
+    'Payment',
+    'Review',
+    'Subscription',
+  ],
 
-export interface ServiceCategory {
-  id:           string;
-  name:         string;
-  iconSlug:     string;
-  displayOrder: number;
-  isActive:     boolean;
-}
+  endpoints: builder => ({
+    // ==========================================
+    // AUTH
+    // ==========================================
 
-export interface Provider {
-  id:              string;
-  userId:          string;
-  bio:             string | null;
-  experienceYears: number;
-  isVerified:      boolean;
-  isOnline:        boolean;
-  averageRating:   number;
-  totalJobs:       number;
-}
+    register: builder.mutation<AuthResponse, RegisterRequest>({
+      query: data => ({
+        url: REGISTER(),
+        method: 'post',
+        data,
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      }),
+    }),
 
-export interface Booking {
-  id:                string;
-  customerId:        string;
-  providerId:        string;
-  serviceCategoryId: string;
-  addressId:         string;
-  scheduledAt:       string;
-  status:            string;
-  totalAmount:       number;
-  notes:             string | null;
-}
+    login: builder.mutation<AuthResponse, LoginRequest>({
+      query: data => ({
+        url: LOGIN(),
+        method: 'post',
+        data,
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      }),
+    }),
 
-export interface Payment {
-  id:                   string;
-  bookingId:            string;
-  amount:               number;
-  method:               string;
-  status:               string;
-  gatewayTransactionId: string | null;
-  paidAt:               string | null;
-}
+    // ==========================================
+    // CATEGORIES
+    // ==========================================
 
-export interface Review {
-  id:         string;
-  bookingId:  string;
-  reviewerId: string;
-  revieweeId: string;
-  rating:     number;
-  comment:    string | null;
-}
+    getAllCategories: builder.query<ServiceCategory[], void>({
+      query: () => ({
+        url: GET_ALL_CATEGORIES(),
+        method: 'get',
+      }),
+      providesTags: ['Category'],
+    }),
 
-export interface SubscriptionPlan {
-  id:           string;
-  name:         string;
-  targetRole:   string;
-  price:        number;
-  durationDays: number;
-  description:  string;
-}
+    // ==========================================
+    // PROVIDERS
+    // ==========================================
 
-export interface UserSubscription {
-  id:                 string;
-  userId:             string;
-  subscriptionPlanId: string;
-  startDate:          string;
-  endDate:            string;
-  isActive:           boolean;
-}
+    registerProvider: builder.mutation<ProviderResponse, RegisterProviderRequest>({
+      query: data => ({
+        url: REGISTER_PROVIDER(),
+        method: 'post',
+        data,
+      }),
+      invalidatesTags: ['Provider'],
+    }),
 
-// ── API Service ──────────────────────────────────────────
+    getAllProviders: builder.query<ProviderResponse[], void>({
+      query: () => ({
+        url: GET_ALL_PROVIDERS(),
+        method: 'get',
+      }),
+      providesTags: ['Provider'],
+    }),
 
-const ApiService = {
+    toggleProviderOnline: builder.mutation<{ isOnline: boolean }, void>({
+      query: () => ({
+        url: TOGGLE_PROVIDER_ONLINE(),
+        method: 'put',
+      }),
+      invalidatesTags: ['Provider'],
+    }),
 
-  // ── AUTH ──────────────────────────────────────────────
-  auth: {
-    register: async (data: {
-      name:      string;
-      phone:     string;
-      email?:    string;
-      password:  string;
-      role:      UserRole;
-      roleKey:  number;
-    }): Promise<AuthResponse> => {
-      const res = await axiosInstance.post(API_URLS.auth.register, data);
-      return res.data;
-    },
+    // ==========================================
+    // BOOKINGS
+    // ==========================================
 
-    login: async (data: {
-      phone:    string;
-      password: string;
-      roleKey:number;
-    }): Promise<AuthResponse> => {
-      const res = await axiosInstance.post(API_URLS.auth.login, data);
-      return res.data;
-    },
-  },
+    createBooking: builder.mutation<Booking, CreateBookingRequest>({
+      query: data => ({
+        url: CREATE_BOOKING(),
+        method: 'post',
+        data,
+      }),
+      invalidatesTags: ['Booking'],
+    }),
 
-  // ── CATEGORIES ────────────────────────────────────────
-  categories: {
-    getAll: async (): Promise<ServiceCategory[]> => {
-      const res = await axiosInstance.get(API_URLS.categories.getAll);
-      return res.data;
-    },
-  },
+    getBookingById: builder.query<Booking, string>({
+      query: id => ({
+        url: GET_BOOKING_BY_ID(id),
+        method: 'get',
+      }),
+      providesTags: ['Booking'],
+    }),
 
-  // ── PROVIDERS ─────────────────────────────────────────
-  providers: {
-    register: async (data: {
-      bio?:            string;
-      experienceYears: number;
-    }): Promise<Provider> => {
-      const res = await axiosInstance.post(API_URLS.providers.register, data);
-      return res.data;
-    },
+    getMyBookings: builder.query<Booking[], void>({
+      query: () => ({
+        url: GET_MY_BOOKINGS(),
+        method: 'get',
+      }),
+      providesTags: ['Booking'],
+    }),
 
-    getAll: async (): Promise<Provider[]> => {
-      const res = await axiosInstance.get(API_URLS.providers.getAll);
-      return res.data;
-    },
+    updateBookingStatus: builder.mutation<Booking, UpdateBookingStatusRequest>({
+      query: ({ id, status }) => ({
+        url: UPDATE_BOOKING_STATUS(id),
+        method: 'put',
+        data: { status },
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      }),
+      invalidatesTags: ['Booking'],
+    }),
 
-    toggleOnline: async (): Promise<{ isOnline: boolean }> => {
-      const res = await axiosInstance.put(API_URLS.providers.toggleOnline);
-      return res.data;
-    },
-  },
+    // ==========================================
+    // PAYMENTS
+    // ==========================================
 
-  // ── BOOKINGS ──────────────────────────────────────────
-  bookings: {
-    create: async (data: {
-      providerId:        string;
-      serviceCategoryId: string;
-      addressId:         string;
-      scheduledAt:       string;
-      totalAmount:       number;
-      notes?:            string;
-    }): Promise<Booking> => {
-      const res = await axiosInstance.post(API_URLS.bookings.create, data);
-      return res.data;
-    },
+    createPayment: builder.mutation<Payment, CreatePaymentRequest>({
+      query: data => ({
+        url: CREATE_PAYMENT(),
+        method: 'post',
+        data,
+      }),
+      invalidatesTags: ['Payment'],
+    }),
 
-    getById: async (id: string): Promise<Booking> => {
-      const res = await axiosInstance.get(API_URLS.bookings.getById(id));
-      return res.data;
-    },
+    getPaymentByBooking: builder.query<Payment, string>({
+      query: bookingId => ({
+        url: GET_PAYMENT_BY_BOOKING(bookingId),
+        method: 'get',
+      }),
+      providesTags: ['Payment'],
+    }),
 
-    getMy: async (): Promise<Booking[]> => {
-      const res = await axiosInstance.get(API_URLS.bookings.getMy);
-      return res.data;
-    },
+    // ==========================================
+    // REVIEWS
+    // ==========================================
 
-    updateStatus: async (id: string, status: string): Promise<Booking> => {
-      const res = await axiosInstance.put(
-        API_URLS.bookings.updateStatus(id),
-        { status }
-      );
-      return res.data;
-    },
-  },
+    createReview: builder.mutation<Review, CreateReviewRequest>({
+      query: data => ({
+        url: CREATE_REVIEW(),
+        method: 'post',
+        data,
+      }),
+      invalidatesTags: ['Review'],
+    }),
 
-  // ── PAYMENTS ──────────────────────────────────────────
-  payments: {
-    create: async (data: {
-      bookingId: string;
-      amount:    number;
-      method:    'UPI' | 'Card' | 'Cash';
-    }): Promise<Payment> => {
-      const res = await axiosInstance.post(API_URLS.payments.create, data);
-      return res.data;
-    },
+    getReviewsByProvider: builder.query<Review[], string>({
+      query: providerId => ({
+        url: GET_REVIEWS_BY_PROVIDER(providerId),
+        method: 'get',
+      }),
+      providesTags: ['Review'],
+    }),
 
-    getByBooking: async (bookingId: string): Promise<Payment> => {
-      const res = await axiosInstance.get(API_URLS.payments.getByBooking(bookingId));
-      return res.data;
-    },
-  },
+    // ==========================================
+    // SUBSCRIPTIONS
+    // ==========================================
 
-  // ── REVIEWS ───────────────────────────────────────────
-  reviews: {
-    create: async (data: {
-      bookingId:  string;
-      revieweeId: string;
-      rating:     number;
-      comment?:   string;
-    }): Promise<Review> => {
-      const res = await axiosInstance.post(API_URLS.reviews.create, data);
-      return res.data;
-    },
+    getSubscriptionPlans: builder.query<SubscriptionPlan[], void>({
+      query: () => ({
+        url: GET_SUBSCRIPTION_PLANS(),
+        method: 'get',
+      }),
+      providesTags: ['Subscription'],
+    }),
 
-    getByProvider: async (providerId: string): Promise<Review[]> => {
-      const res = await axiosInstance.get(
-        API_URLS.reviews.getByProvider(providerId)
-      );
-      return res.data;
-    },
-  },
+    subscribe: builder.mutation<UserSubscription, SubscribeRequest>({
+      query: data => ({
+        url: SUBSCRIBE(),
+        method: 'post',
+        data,
+      }),
+      invalidatesTags: ['Subscription'],
+    }),
 
-  // ── SUBSCRIPTIONS ─────────────────────────────────────
-  subscriptions: {
-    getPlans: async (): Promise<SubscriptionPlan[]> => {
-      const res = await axiosInstance.get(API_URLS.subscriptions.getPlans);
-      return res.data;
-    },
+    getMySubscriptions: builder.query<UserSubscription[], void>({
+      query: () => ({
+        url: GET_MY_SUBSCRIPTIONS(),
+        method: 'get',
+      }),
+      providesTags: ['Subscription'],
+    }),
 
-    subscribe: async (data: {
-      subscriptionPlanId: string;
-      paymentMethod:      string;
-    }): Promise<UserSubscription> => {
-      const res = await axiosInstance.post(API_URLS.subscriptions.subscribe, data);
-      return res.data;
-    },
+    cancelSubscription: builder.mutation<void, CancelSubscriptionRequest>({
+      query: data => ({
+        url: CANCEL_SUBSCRIPTION(),
+        method: 'post',
+        data,
+      }),
+      invalidatesTags: ['Subscription'],
+    }),
+  }),
+});
 
-    getMy: async (): Promise<UserSubscription[]> => {
-      const res = await axiosInstance.get(API_URLS.subscriptions.getMy);
-      return res.data;
-    },
+// ==========================================
+// GENERATED HOOKS
+// ==========================================
 
-    cancel: async (subscriptionId: string): Promise<void> => {
-      await axiosInstance.post(API_URLS.subscriptions.cancel, { subscriptionId });
-    },
-  },
-};
+export const {
+  useRegisterMutation,
+  useLoginMutation,
 
-export default ApiService;
+  useGetAllCategoriesQuery,
+
+  useRegisterProviderMutation,
+  useGetAllProvidersQuery,
+  useToggleProviderOnlineMutation,
+
+  useCreateBookingMutation,
+  useGetBookingByIdQuery,
+  useGetMyBookingsQuery,
+  useUpdateBookingStatusMutation,
+
+  useCreatePaymentMutation,
+  useGetPaymentByBookingQuery,
+
+  useCreateReviewMutation,
+  useGetReviewsByProviderQuery,
+
+  useGetSubscriptionPlansQuery,
+  useSubscribeMutation,
+  useGetMySubscriptionsQuery,
+  useCancelSubscriptionMutation,
+} = apiService;

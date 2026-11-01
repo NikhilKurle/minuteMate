@@ -1,11 +1,6 @@
 import React, { useState } from 'react';
-import { AuthStackParamList } from '../types/navigation';
-import { RouteProp } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   Alert,
-  KeyboardAvoidingView,
-  Platform,
   ScrollView,
   TouchableOpacity,
   Text,
@@ -14,16 +9,28 @@ import {
   ActivityIndicator,
   StyleSheet,
 } from 'react-native';
-import ApiService, { RoleKeyMap } from '../api/apiService';
+
+import { AuthStackParamList } from '../types/navigation';
+import { RouteProp } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+
+import { useRegisterMutation } from '../api/apiService';
+
+import { RoleKeyMap } from '../constants/ROLE';
+import { UserRole } from '../types/Requests_Types/requests';
+
 import ScreenWrapper from '../components/ScreenWrapper';
 import COLORS from '../constants/COLORS';
+
 import {
   horizontalScale,
   verticalScale,
   textScale,
   radiusScale,
 } from '../utils/scale';
+
 import STRINGS from '../constants/STRINGS';
+
 import {
   validateConfirmPassword,
   validateEmail,
@@ -31,27 +38,48 @@ import {
   validatePassword,
   validatePhone,
 } from '../utils/validators';
+
 import Ionicons from 'react-native-vector-icons/Ionicons';
+
+// ==========================================
+// SCREEN PROPS
+// ==========================================
 
 type Props = {
   navigation: NativeStackNavigationProp<AuthStackParamList, 'Register'>;
   route: RouteProp<AuthStackParamList, 'Register'>;
 };
 
+// ==========================================
+// REGISTER SCREEN
+// ==========================================
+
 const RegisterScreen: React.FC<Props> = ({ navigation, route }) => {
   const role = route?.params?.role ?? 'Customer';
 
-  // State variables for form inputs and loading state
+  // ==========================================
+  // RTK QUERY
+  // ==========================================
+
+  const [register, { isLoading: loading }] = useRegisterMutation();
+
+  // ==========================================
+  // FORM STATES
+  // ==========================================
+
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
+
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmedPassword, setShowConfirmedPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
 
-  // State variable for form validation errors
+  // ==========================================
+  // VALIDATION ERROR STATES
+  // ==========================================
+
   const [errors, setErrors] = useState({
     name: '',
     phone: '',
@@ -60,7 +88,10 @@ const RegisterScreen: React.FC<Props> = ({ navigation, route }) => {
     confirm: '',
   });
 
-  // State variable to track if fields have been touched for validation feedback
+  // ==========================================
+  // TOUCHED STATES
+  // ==========================================
+
   const [touched, setTouched] = useState({
     name: false,
     phone: false,
@@ -69,7 +100,35 @@ const RegisterScreen: React.FC<Props> = ({ navigation, route }) => {
     confirm: false,
   });
 
-  // Validation functions for form inputs
+  // ==========================================
+  // API ERROR HANDLER
+  // ==========================================
+
+  const getErrorMessage = (error: unknown): string => {
+    if (typeof error === 'object' && error !== null && 'data' in error) {
+      const responseData = error.data;
+
+      if (typeof responseData === 'string') {
+        return responseData;
+      }
+
+      if (
+        typeof responseData === 'object' &&
+        responseData !== null &&
+        'message' in responseData &&
+        typeof responseData.message === 'string'
+      ) {
+        return responseData.message;
+      }
+    }
+
+    return 'Registration failed. Please try again.';
+  };
+
+  // ==========================================
+  // FORM VALIDATION
+  // ==========================================
+
   const validateForm = () => {
     const nameResult = validateName(name);
     const phoneResult = validatePhone(phone);
@@ -102,6 +161,10 @@ const RegisterScreen: React.FC<Props> = ({ navigation, route }) => {
     );
   };
 
+  // ==========================================
+  // NAME HANDLERS
+  // ==========================================
+
   const handleNameChange = (text: string) => {
     setName(text);
 
@@ -128,6 +191,10 @@ const RegisterScreen: React.FC<Props> = ({ navigation, route }) => {
       name: result.message,
     }));
   };
+
+  // ==========================================
+  // PHONE HANDLERS
+  // ==========================================
 
   const handlePhoneChange = (text: string) => {
     const numbersOnly = text.replace(/[^0-9]/g, '');
@@ -158,6 +225,10 @@ const RegisterScreen: React.FC<Props> = ({ navigation, route }) => {
     }));
   };
 
+  // ==========================================
+  // EMAIL HANDLERS
+  // ==========================================
+
   const handleEmailChange = (text: string) => {
     setEmail(text);
 
@@ -185,6 +256,10 @@ const RegisterScreen: React.FC<Props> = ({ navigation, route }) => {
     }));
   };
 
+  // ==========================================
+  // PASSWORD HANDLERS
+  // ==========================================
+
   const handlePasswordChange = (text: string) => {
     setPassword(text);
 
@@ -193,6 +268,7 @@ const RegisterScreen: React.FC<Props> = ({ navigation, route }) => {
       password: touched.password
         ? validatePassword(text).message
         : prev.password,
+
       confirm: touched.confirm
         ? validateConfirmPassword(text, confirm).message
         : prev.confirm,
@@ -222,6 +298,10 @@ const RegisterScreen: React.FC<Props> = ({ navigation, route }) => {
     }
   };
 
+  // ==========================================
+  // CONFIRM PASSWORD HANDLERS
+  // ==========================================
+
   const handleConfirmChange = (text: string) => {
     setConfirm(text);
 
@@ -249,21 +329,39 @@ const RegisterScreen: React.FC<Props> = ({ navigation, route }) => {
     }));
   };
 
+  // ==========================================
+  // REGISTER HANDLER
+  // ==========================================
+
   const handleRegister = async () => {
     if (!validateForm()) {
       return;
     }
 
-    setLoading(true);
+    const selectedRole = role as UserRole;
+    const roleKey = RoleKeyMap[selectedRole];
+
+    if (selectedRole !== 'Customer' && selectedRole !== 'Provider') {
+      Alert.alert('Registration failed', 'Invalid registration role.');
+      return;
+    }
+
+    if (!roleKey) {
+      Alert.alert('Registration failed', 'Invalid role selected.');
+      return;
+    }
+
     try {
-      await ApiService.auth.register({
+      // RTK Query Registration API
+      await register({
         name,
         phone,
         email: email || undefined,
         password,
-        role: role as 'Customer' | 'Provider',
-        roleKey: RoleKeyMap[role as 'Customer' | 'Provider'],
-      });
+        role: selectedRole,
+        roleKey,
+      }).unwrap();
+
       Alert.alert(
         'Account created!',
         'You can now login with your phone and password.',
@@ -272,29 +370,30 @@ const RegisterScreen: React.FC<Props> = ({ navigation, route }) => {
             text: 'Login now',
             onPress: () =>
               navigation.navigate('Login', {
-                role: role as 'Customer' | 'Provider',
+                role: selectedRole,
               }),
           },
         ],
       );
-    } catch (error: any) {
-      const msg = error.response?.data || 'Registration failed.';
-      Alert.alert(
-        'Registration failed',
-        typeof msg === 'string' ? msg : 'Something went wrong.',
-      );
-    } finally {
-      setLoading(false);
+    } catch (error: unknown) {
+      Alert.alert('Registration failed', getErrorMessage(error));
     }
   };
 
-  // Determine if the form is valid for enabling the register button
+  // ==========================================
+  // FORM VALIDITY
+  // ==========================================
+
   const isFormValid =
     validateName(name).isValid &&
     validatePhone(phone).isValid &&
     validateEmail(email).isValid &&
     validatePassword(password).isValid &&
     validateConfirmPassword(password, confirm).isValid;
+
+  // ==========================================
+  // SCREEN UI
+  // ==========================================
 
   return (
     <ScreenWrapper
@@ -317,6 +416,8 @@ const RegisterScreen: React.FC<Props> = ({ navigation, route }) => {
             nearby service providers.
           </Text>
 
+          {/* NAME INPUT */}
+
           <View style={styles.inputWrapper}>
             <TextInput
               style={styles.input}
@@ -332,6 +433,8 @@ const RegisterScreen: React.FC<Props> = ({ navigation, route }) => {
           {touched.name && errors.name ? (
             <Text style={styles.errorText}>{errors.name}</Text>
           ) : null}
+
+          {/* PHONE INPUT */}
 
           <View style={styles.inputWrapper}>
             <TextInput
@@ -351,6 +454,8 @@ const RegisterScreen: React.FC<Props> = ({ navigation, route }) => {
             <Text style={styles.errorText}>{errors.phone}</Text>
           ) : null}
 
+          {/* EMAIL INPUT */}
+
           <View style={styles.inputWrapper}>
             <TextInput
               style={styles.input}
@@ -367,6 +472,8 @@ const RegisterScreen: React.FC<Props> = ({ navigation, route }) => {
           {touched.email && errors.email ? (
             <Text style={styles.errorText}>{errors.email}</Text>
           ) : null}
+
+          {/* PASSWORD INPUT */}
 
           <View style={styles.inputWrapper}>
             <TextInput
@@ -395,6 +502,8 @@ const RegisterScreen: React.FC<Props> = ({ navigation, route }) => {
           {touched.password && errors.password ? (
             <Text style={styles.errorText}>{errors.password}</Text>
           ) : null}
+
+          {/* CONFIRM PASSWORD INPUT */}
 
           <View style={styles.inputWrapper}>
             <TextInput
@@ -426,6 +535,8 @@ const RegisterScreen: React.FC<Props> = ({ navigation, route }) => {
 
           <View style={styles.buttonSpacer} />
 
+          {/* REGISTER BUTTON */}
+
           <TouchableOpacity
             style={[
               styles.registerBtn,
@@ -441,6 +552,8 @@ const RegisterScreen: React.FC<Props> = ({ navigation, route }) => {
               <Text style={styles.registerBtnText}>Create Account</Text>
             )}
           </TouchableOpacity>
+
+          {/* LOGIN NAVIGATION */}
 
           <TouchableOpacity
             style={styles.loginRow}
@@ -460,6 +573,10 @@ const RegisterScreen: React.FC<Props> = ({ navigation, route }) => {
     </ScreenWrapper>
   );
 };
+
+// ==========================================
+// STYLES
+// ==========================================
 
 const styles = StyleSheet.create({
   scrollContainer: {
@@ -541,9 +658,11 @@ const styles = StyleSheet.create({
     color: COLORS.brandSecondaryBlue,
     fontWeight: '700',
   },
+
   buttonSpacer: {
     flex: 1,
   },
+
   errorText: {
     color: COLORS.errorText,
     fontSize: textScale(12),
@@ -551,6 +670,7 @@ const styles = StyleSheet.create({
     marginBottom: verticalScale(12),
     marginLeft: horizontalScale(8),
   },
+
   eyeButton: {
     paddingLeft: horizontalScale(8),
   },

@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { ActivityIndicator, View, StyleSheet } from 'react-native'; // ✅ added StyleSheet
+import { ActivityIndicator, View, StyleSheet } from 'react-native';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { restoreSession } from '../store/authActions';
 import { AuthStackParamList } from '../types/navigation';
@@ -10,12 +10,11 @@ import RoleSelectScreen from '../screens/RoleSelectScreen';
 import LoginScreen      from '../screens/LoginScreen';
 import RegisterScreen   from '../screens/RegisterScreen';
 
-// Tab Navigators — loaded only after login
-import CustomerTabNavigator from './CustomerTabNavigator';
+// Navigators — loaded only after login
+import CustomerNavigator from './CustomerNavigator';
 import ProviderTabNavigator from './ProviderTabNavigator';
 
 import COLORS from '../constants/COLORS';
-
 
 const Stack = createNativeStackNavigator<AuthStackParamList>();
 
@@ -42,11 +41,11 @@ const AppNavigator: React.FC = () => {
   }
 
   // ── CONDITION 2: Logged in ──
-  // Route to correct tab navigator based on role
+  // Route to correct navigator based on role
   if (token) {
     if (role === 'Customer') {
-      // Customer sees: Home, Bookings, Profile tabs
-      return <CustomerTabNavigator />;
+      // Customer sees stack containing tabs + secondary screens (like AvailableWorkers)
+      return <CustomerNavigator />;
     }
     if (role === 'Provider') {
       // Provider sees: Home, Jobs, Profile tabs
@@ -70,6 +69,4 @@ const AppNavigator: React.FC = () => {
 
 export default AppNavigator;
 
-const styles = StyleSheet.create({ // ✅ no 'new' keyword
-
-});
+const styles = StyleSheet.create({});

@@ -22,3 +22,9 @@ export type ProviderTabParamList = {
   ProviderJobs:    undefined;
   ProviderProfile: undefined;
 };
+
+export type CustomerStackParamList = {
+  CustomerTabs: undefined;
+  AvailableWorkers: { serviceType: string; serviceName: string };
+  // Add any other stack screens here as you build them
+};

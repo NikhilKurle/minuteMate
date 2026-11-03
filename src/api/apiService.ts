@@ -1,7 +1,6 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 
 import axiosBaseQuery from './apiBaseQuery';
-import { Provider } from 'react';
 import {
   REGISTER,
   LOGIN,
@@ -21,6 +20,7 @@ import {
   SUBSCRIBE,
   GET_MY_SUBSCRIPTIONS,
   CANCEL_SUBSCRIPTION,
+  GET_ALL_WORKERS,
 } from '../constants/API_URLS';
 import {
   RegisterRequest,
@@ -42,6 +42,7 @@ import {
   SubscriptionPlan,
   UserSubscription,
   Provider as ProviderResponse,
+  Worker
 } from '../types/Response_Types/responses';
 
 // ==========================================
@@ -250,6 +251,15 @@ export const apiService = createApi({
       }),
       invalidatesTags: ['Subscription'],
     }),
+
+    getAllWorkers: builder.query<Worker[], string | void>({
+      query: serviceType => ({
+        url: GET_ALL_WORKERS(),
+        method: 'get',
+        params: serviceType ? { serviceType } : undefined,
+      }),
+      providesTags: ['Provider'],
+    }),
   }),
 });
 
@@ -282,4 +292,5 @@ export const {
   useSubscribeMutation,
   useGetMySubscriptionsQuery,
   useCancelSubscriptionMutation,
+  useGetAllWorkersQuery,
 } = apiService;

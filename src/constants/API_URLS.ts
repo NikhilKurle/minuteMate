@@ -1,36 +1,55 @@
 // src/constants/API_URLS.ts
 // ─────────────────────────────────────────────────────────
 // MinuteMate API Endpoint Registry
-// Usage: import API_URLS from '../constants/API_URLS';
-//        then use API_URLS.auth.login
 //
 // BASE_URL guide:
-//   Android emulator → http://10.0.2.2:7001/api
-//   iOS simulator    → http://localhost:7001/api
-//   Real device      → http://192.168.x.x:7001/api  ← your PC's LAN IP
+//   Android emulator → http://10.0.2.2:7205/api   (local API)
+//   iOS simulator    → http://localhost:7205/api
+//   Hosted           → https://api.minutemate.in/api
 // ─────────────────────────────────────────────────────────
 
-export const BASE_URL = "https://api.minutemate.in/api";
+export const BASE_URL = 'https://api.minutemate.in/api';
 
-export const getApiUrl = (endpoint: string) =>
-  `${BASE_URL}${endpoint}`;
+export const getApiUrl = (endpoint: string) => `${BASE_URL}${endpoint}`;
 
 // ==========================================
 // AUTH
 // ==========================================
 
-export const REGISTER = () => getApiUrl('/auth/register');
-export const LOGIN = () => getApiUrl('/auth/login');
+export const REGISTER = () => getApiUrl('/Auth/register');
+export const LOGIN = () => getApiUrl('/Auth/login');
 
 // ==========================================
-// CATEGORIES
+// SERVICE CATEGORIES
 // ==========================================
 
 export const GET_ALL_CATEGORIES = () =>
-  getApiUrl('/servicecategories');
+  getApiUrl('/ServiceCategories/GetAllServiceCategories');
+
+export const GET_SERVICE_CATEGORY_TYPES = () =>
+  getApiUrl('/ServiceCategories/GetServiceCategoryTypes');
+
+export const GET_SERVICE_CATEGORY_BY_ID = (id: string) =>
+  getApiUrl(`/ServiceCategories/GetServiceCategoryById/${id}`);
 
 // ==========================================
-// PROVIDERS
+// WORKERS
+// ==========================================
+
+export const REGISTER_WORKER = () =>
+  getApiUrl('/Workers/RegisterWorker');
+
+export const GET_ALL_WORKERS = () =>
+  getApiUrl('/Workers/GetAllWorkers');
+
+export const GET_WORKER_BY_ID = (id: string) =>
+  getApiUrl(`/Workers/GetWorkerById/${id}`);
+
+export const UPDATE_WORKER_SERVICES = () =>
+  getApiUrl('/Workers/UpdateWorkerServices');
+
+// ==========================================
+// PROVIDERS (older endpoints, still in use)
 // ==========================================
 
 export const REGISTER_PROVIDER = () =>
@@ -102,4 +121,4 @@ export const SEED_SUBSCRIPTION_PLANS = () =>
 // ==========================================
 
 export const SEED_DATA = () =>
-  getApiUrl('/seed');
+  getApiUrl('/Seed/SeedServiceCategories');

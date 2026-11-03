@@ -10,6 +10,8 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import COLORS from '../../constants/COLORS';
 import { horizontalScale, verticalScale, textScale } from '../../utils/scale';
 import CustomerHomeHeader from '../../components/customerComponents/CustomerHomeHeader';
@@ -20,8 +22,12 @@ import CustomerPromoBanner from '../../components/customerComponents/CustomerPro
 import SafeAreaContext from '../../components/commanComponents/SafeAreaContext';
 import IMAGES from '../../constants/IMAGES';
 import { useGetAllCategoriesQuery } from '../../api/apiService';
+import { CustomerStackParamList } from '../../types/navigation';
 
 const CustomerHomeScreen: React.FC = () => {
+  const navigation =
+    useNavigation<NativeStackNavigationProp<CustomerStackParamList>>();
+
   const {
     data: categories,
     isLoading,
@@ -46,12 +52,6 @@ const CustomerHomeScreen: React.FC = () => {
               width: '100%',
             }}
           />
-
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Our Services</Text>
-
-            {/* <Text style={styles.viewAll}>View All</Text> */}
-          </View>
 
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Our Services</Text>
@@ -86,7 +86,17 @@ const CustomerHomeScreen: React.FC = () => {
               data={[...(categories ?? [])].sort(
                 (a, b) => a.displayOrder - b.displayOrder,
               )}
-              renderItem={({ item }) => <CustomerServiceCard service={item} />}
+              renderItem={({ item }) => (
+                <CustomerServiceCard
+                  service={item}
+                  onPress={() => {
+                    navigation.navigate('AvailableWorkers', {
+                      serviceType: item.type, // was item.id
+                      serviceName: item.name,
+                    });
+                  }}
+                />
+              )}
               keyExtractor={item => item.id}
               numColumns={3}
               scrollEnabled={false}
@@ -128,9 +138,7 @@ const styles = StyleSheet.create({
 
   sectionHeader: {
     marginTop: verticalScale(30),
-
     marginHorizontal: horizontalScale(20),
-
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -150,9 +158,7 @@ const styles = StyleSheet.create({
 
   servicesContainer: {
     marginTop: verticalScale(15),
-
     paddingHorizontal: horizontalScale(20),
-
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',

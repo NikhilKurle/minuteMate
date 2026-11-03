@@ -12,10 +12,11 @@ export interface AuthResponse {
 
 export interface ServiceCategory {
   id: string;
+  type: string;        // e.g. "Cleaning", "AcRepair". Sent to the workers endpoint.
   name: string;
   iconSlug: string;
-  displayOrder: number;
   isActive: boolean;
+  displayOrder: number;
 }
 
 // ==========================================
@@ -96,4 +97,23 @@ export interface UserSubscription {
   startDate: string;
   endDate: string;
   isActive: boolean;
+}
+
+export interface WorkerService {
+  type: string;        // e.g. "Cleaning", "AcRepair"
+  name: string;
+  basePrice: number;
+  isAvailable: boolean;
+}
+
+export interface Worker {
+  id: string;
+  name: string;
+  bio: string | null;
+  experienceYears: number;
+  isVerified: boolean;
+  isOnline: boolean;
+  averageRating: number;
+  totalJobs: number;
+  services: WorkerService[];
 }
